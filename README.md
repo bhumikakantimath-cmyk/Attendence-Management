@@ -13,100 +13,157 @@ Full-stack MERN application: **MongoDB (Mongoose) + Express + React (Vite) + Nod
 - **Dashboard** — Role-aware stats: headcount, present-today, pending leaves, payroll totals, department breakdown.
 - **Reports** — Attendance, leave, payroll and headcount reports with month/year filters.
 
-## Project structure
+## Project Structure
 
-```
+```text
 ├── backend/
 │   ├── src/
-│   │   ├── index.js          # Express app entry
-│   │   ├── config/db.js      # Mongoose connection
-│   │   ├── models/           # User, Employee, Attendance, Leave, Payroll
-│   │   ├── middleware/       # auth (JWT, roles), error handler
-│   │   ├── routes/           # auth, employees, attendance, leaves, payroll, dashboard, reports
-│   │   └── seed.js           # demo data seeder
+│   │   ├── index.js
+│   │   ├── config/db.js
+│   │   ├── models/
+│   │   ├── middleware/
+│   │   ├── routes/
+│   │   └── seed.js
 │   └── scripts/
-│       ├── smoke-test.mjs    # API integration test (in-memory MongoDB)
-│       └── dev-memory.mjs    # dev server with in-memory MongoDB
+│       ├── smoke-test.mjs
+│       └── dev-memory.mjs
 └── frontend/
     └── src/
-        ├── api/axios.js      # API client with JWT interceptor
-        ├── context/          # AuthContext
-        ├── components/       # Layout/sidebar shell
-        └── pages/            # Login, Dashboard, Employees, Attendance, Leaves, Payroll, Reports
+        ├── api/axios.js
+        ├── context/
+        ├── components/
+        └── pages/
 ```
 
-## Setup
+## Technologies Used
 
-### 1. Backend
+- MongoDB
+- Express.js
+- React.js
+- Node.js
+- Vite
+- Mongoose
+- JSON Web Token (JWT)
+- JavaScript
+- CSS
+
+## Installation and Setup
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/bhumikakantimath-cmyk/Attendence-Management.git
+cd Attendence-Management
+```
+
+### 2. Backend Setup
 
 ```bash
 cd backend
 npm install
-cp .env.example .env   # then edit .env
 ```
 
-Set `MONGO_URI` in `backend/.env` to your **MongoDB Atlas** connection string:
+Create a `.env` file inside the backend folder.
 
+Add your MongoDB connection string and JWT secret:
+
+```env
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_strong_secret
 ```
-MONGO_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/payroll-attendance
-```
 
-Also set a strong `JWT_SECRET`.
+### 3. Frontend Setup
 
-### 2. Frontend
+Open another terminal:
 
 ```bash
 cd frontend
 npm install
 ```
 
-The Vite dev server proxies `/api` to `http://localhost:5000`.
+## Run the Application
 
-## Run
-
-```bash
-# Terminal 1 — backend (requires valid MONGO_URI in backend/.env)
-cd backend && npm run dev
-
-# Terminal 2 — frontend
-cd frontend && npm run dev
-```
-
-Open http://localhost:5173
-
-### Without MongoDB Atlas (demo mode)
-
-The backend can run against a temporary in-memory MongoDB — no account needed:
+### Start Backend
 
 ```bash
-cd backend && npm run dev:memory   # data resets on restart
+cd backend
+npm run dev
 ```
 
-### Seed demo data
+### Start Frontend
 
 ```bash
-cd backend && npm run seed
+cd frontend
+npm run dev
 ```
 
-Creates:
-- Admin: `admin@payroll.com` / `admin123`
-- HR: `hr@payroll.com` / `hr1234`
-- Employees: `rahul@payroll.com`, `sneha@payroll.com`, `amit@payroll.com`, `kavita@payroll.com`, `vikram@payroll.com` — all / `employee123`
+Open the application in your browser:
 
-## Test
+```text
+http://localhost:5173
+```
+
+## Demo Mode
+
+The backend also supports an in-memory MongoDB demo mode:
 
 ```bash
-cd backend && npm test   # runs scripts/smoke-test.mjs (23 API assertions)
+cd backend
+npm run dev:memory
 ```
 
-## API overview
+Note: Demo data resets when the server restarts.
+
+## Demo Login Credentials
+
+- **Admin:** admin@payroll.com / admin123
+- **HR:** hr@payroll.com / hr1234
+- **Employees:** rahul@payroll.com, sneha@payroll.com, amit@payroll.com, kavita@payroll.com, vikram@payroll.com
+- **Employee Password:** employee123
+
+## API Overview
 
 | Method | Route | Access |
 |---|---|---|
-| POST | `/api/auth/register` `/login` · GET `/me` | public / auth |
+| POST | `/api/auth/register` | Public |
+| POST | `/api/auth/login` | Public |
+| GET | `/api/auth/me` | Authenticated |
 | CRUD | `/api/employees` | ADMIN, HR |
-| POST | `/api/attendance/check-in` `/check-out` `/mark` · GET `/`, `/mine`, `/today`, `/summary` | role-based |
-| POST/GET | `/api/leaves`, `/mine` · PATCH `/:id/approve` `/reject` | role-based |
-| POST | `/api/payroll/generate` · PATCH `/:id/pay` · GET `/`, `/mine`, `/:id` | role-based |
-| GET | `/api/dashboard/stats` `/users` | auth |
-| GET | `/api/reports/attendance` `/leave` `/payroll` `/headcount` | ADMIN, HR |
+| POST | `/api/attendance/check-in` | Employee |
+| POST | `/api/attendance/check-out` | Employee |
+| POST | `/api/attendance/mark` | ADMIN, HR |
+| POST/GET | `/api/leaves` | Role-based |
+| PATCH | `/api/leaves/:id/approve` | ADMIN, HR |
+| PATCH | `/api/leaves/:id/reject` | ADMIN, HR |
+| POST | `/api/payroll/generate` | ADMIN, HR |
+| PATCH | `/api/payroll/:id/pay` | ADMIN, HR |
+| GET | `/api/dashboard/stats` | Authenticated |
+| GET | `/api/reports/attendance` | ADMIN, HR |
+| GET | `/api/reports/leave` | ADMIN, HR |
+| GET | `/api/reports/payroll` | ADMIN, HR |
+| GET | `/api/reports/headcount` | ADMIN, HR |
+
+## Testing
+
+Run backend tests:
+
+```bash
+cd backend
+npm test
+```
+
+## Project Objective
+
+The objective of PayFlow is to simplify payroll processing and employee attendance management through a centralized web application. It helps administrators and HR teams manage employee records, track attendance, process salaries, manage leave requests, and generate reports efficiently.
+
+## Future Enhancements
+
+- Email notifications
+- Advanced payroll reports
+- Improved dashboard analytics
+- Cloud deployment
+- Employee self-service features
+
+---
+
+**PayFlow — Payroll & Attendance Management Platform**
